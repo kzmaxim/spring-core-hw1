@@ -1,8 +1,6 @@
 package com.tkachev.services;
 
-import com.tkachev.errors.AccountAlreadyExistsException;
-import com.tkachev.errors.AmountException;
-import com.tkachev.errors.UserAlreadyExistsException;
+import com.tkachev.errors.*;
 import com.tkachev.models.Account;
 import com.tkachev.models.User;
 import com.tkachev.repository.AccountRepository;
@@ -11,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -28,10 +27,19 @@ public class AccountService {
         this.userRepository = userRepository;
     }
 
+    public List<Account> getByUserId(long userId) {
+        Optional<User> userOptional = userRepository.getUser(userId);
+        if (userOptional.isEmpty()) {
+            throw new UserNotFoundException();
+        }
+        User user = userOptional.get();
+        return accountRepository.findByUser(user);
+    }
+
     public Account createAccount(long userId) {
         Optional<User> user = userRepository.getUser(userId);
         if (user.isEmpty()) {
-            throw new AccountAlreadyExistsException();
+            throw new AccountNotFoundException();
         }
         Account account = new Account(userId);
         user.get().getAccountList().add(account);
@@ -42,11 +50,11 @@ public class AccountService {
     public void closeAccount(long id) {
         Optional<Account> accountOptional = accountRepository.getAccount(id);
         if (accountOptional.isEmpty()) {
-            throw new AccountAlreadyExistsException();
+            throw new AccountNotFoundException();
         }
         Optional<User> userOptional = userRepository.getUser(accountOptional.get().getUserId());
         if (userOptional.isEmpty()) {
-            throw new UserAlreadyExistsException();
+            throw new UserNotFoundException();
         }
         User user = userOptional.get();
         Account account = accountOptional.get();
@@ -58,7 +66,7 @@ public class AccountService {
     public void depositAccount(long id, double amount) {
         Optional<Account> accountOptional = accountRepository.getAccount(id);
         if (accountOptional.isEmpty()) {
-            throw new AccountAlreadyExistsException();
+            throw new AccountNotFoundException();
         }
         accountOptional.get().setMoneyAmount(accountOptional.get().getMoneyAmount() + amount);
     }
@@ -68,7 +76,7 @@ public class AccountService {
         Optional<Account> fromOptional = accountRepository.getAccount(fromId);
         Optional<Account> toOptional = accountRepository.getAccount(toId);
         if (fromOptional.isEmpty() || toOptional.isEmpty()) {
-            throw new AccountAlreadyExistsException();
+            throw new AccountNotFoundException();
         }
         Account from = fromOptional.get();
         Account to = toOptional.get();
@@ -82,7 +90,7 @@ public class AccountService {
     public void withdrawAccount(long id, double amount) {
         Optional<Account> accountOptional = accountRepository.getAccount(id);
         if (accountOptional.isEmpty()) {
-            throw new AccountAlreadyExistsException();
+            throw new AccountNotFoundException();
         }
         Account account = accountOptional.get();
         if (account.getMoneyAmount() < amount) {

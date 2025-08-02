@@ -3,7 +3,7 @@ package com.tkachev.util;
 import java.util.List;
 
 public class CommandsUtil {
-    public static List<String> commands = List.of(
+    private static List<String> commands = List.of(
             "USER_CREATE",
             "SHOW_ALL_USERS",
             "ACCOUNT_CREATE",
@@ -12,4 +12,8 @@ public class CommandsUtil {
             "ACCOUNT_TRANSFER",
             "ACCOUNT_WITHDRAW"
     );
+
+    public static List<String> getCommands() {
+        return commands;
+    }
 }
