@@ -22,8 +22,8 @@ public class UserController {
         this.accountService = accountService;
     }
 
-    public String createUser() {
-        try(Scanner scanner = new Scanner(System.in)) {
+    public String createUser(Scanner scanner) {
+        try {
             System.out.println("Enter login for new user:");
             String login = scanner.nextLine();
             User user = userService.save(login);
@@ -35,7 +35,7 @@ public class UserController {
         }
     }
 
-    public String showUsers() {
+    public String showUsers(Scanner scanner) {
         List<User> all = userService.findAll();
         if (all.isEmpty()) {
             return "List is empty";

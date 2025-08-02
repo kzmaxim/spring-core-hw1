@@ -21,6 +21,9 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
 
+    @Value("${account.default-amount}")
+    private Double defaultAmount;
+
     @Autowired
     public AccountService(AccountRepository accountRepository, UserRepository userRepository) {
         this.accountRepository = accountRepository;
@@ -41,7 +44,7 @@ public class AccountService {
         if (user.isEmpty()) {
             throw new AccountNotFoundException();
         }
-        Account account = new Account(userId);
+        Account account = new Account(userId, defaultAmount);
         user.get().getAccountList().add(account);
         accountRepository.createAccount(account);
         return account;
@@ -64,6 +67,9 @@ public class AccountService {
     }
 
     public void depositAccount(long id, double amount) {
+        if (amount < 0) {
+            throw new AmountException("Amount cannot be negative");
+        }
         Optional<Account> accountOptional = accountRepository.getAccount(id);
         if (accountOptional.isEmpty()) {
             throw new AccountNotFoundException();
@@ -73,6 +79,9 @@ public class AccountService {
 
 
     public void transferAccount(long fromId, long toId, double amount) {
+        if (amount < 0) {
+            throw new AmountException("Amount cannot be negative");
+        }
         Optional<Account> fromOptional = accountRepository.getAccount(fromId);
         Optional<Account> toOptional = accountRepository.getAccount(toId);
         if (fromOptional.isEmpty() || toOptional.isEmpty()) {
@@ -83,11 +92,14 @@ public class AccountService {
         if (from.getMoneyAmount() < (amount + amount*commission)) {
             throw new AmountException(from.getMoneyAmount()-(amount + amount*commission));
         }
-        to.setMoneyAmount(amount);
+        to.setMoneyAmount(to.getMoneyAmount() + amount);
         from.setMoneyAmount(from.getMoneyAmount() - (amount + amount*commission));
     }
 
     public void withdrawAccount(long id, double amount) {
+        if (amount < 0) {
+            throw new AmountException("Amount cannot be negative");
+        }
         Optional<Account> accountOptional = accountRepository.getAccount(id);
         if (accountOptional.isEmpty()) {
             throw new AccountNotFoundException();

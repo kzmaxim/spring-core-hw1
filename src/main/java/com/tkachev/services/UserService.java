@@ -1,9 +1,11 @@
 package com.tkachev.services;
 
 import com.tkachev.errors.UserAlreadyExistsException;
+import com.tkachev.models.Account;
 import com.tkachev.models.User;
 import com.tkachev.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,6 +14,9 @@ import java.util.Optional;
 @Service
 public class UserService {
     private final UserRepository userRepository;
+
+    @Value("${account.default-amount}")
+    private Double defaultAmount;
 
     @Autowired
     public UserService(UserRepository userRepository) {
@@ -27,7 +32,10 @@ public class UserService {
             throw new UserAlreadyExistsException();
         }
         User user = new User(login);
-        userRepository.createUser(user);
+        Account account = new Account(user.getId(), defaultAmount);
+        account.setUserId(user.getId());
+        user.getAccountList().add(account);
+        userRepository.createUser(user, account);
         return user;
     }
 

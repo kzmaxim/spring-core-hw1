@@ -5,14 +5,17 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-@Component
+
 public class User {
     private static Long currentUserId = 0L;
     private Long id;
     private String login;
     private List<Account> accountList;
 
-    public User() {}
+    public User() {
+        this.id = currentUserId;
+        this.accountList = new ArrayList<>();
+    }
 
     public User(String login) {
         this.login = login;
@@ -42,5 +45,14 @@ public class User {
 
     public void setAccountList(List<Account> accountList) {
         this.accountList = accountList;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", login='" + login + '\'' +
+                ", accountList=" + accountList +
+                '}';
     }
 }

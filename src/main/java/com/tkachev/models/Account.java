@@ -1,23 +1,22 @@
 package com.tkachev.models;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
-@Component
+
 public class Account {
     private static Long currentUserId = 0L;
     private Long id;
     private Long userId;
 
-    @Value("${account.default-amount}")
     private Double moneyAmount;
 
-    public Account() {}
+    public Account() {
+        this.id = ++currentUserId;
+    }
 
-    public Account(Long userId) {
+    public Account(Long userId, Double moneyAmount) {
         this.id = ++currentUserId;
         this.userId = userId;
+        this.moneyAmount = moneyAmount;
     }
 
     public Long getId() {
@@ -42,5 +41,14 @@ public class Account {
 
     public void setMoneyAmount(Double moneyAmount) {
         this.moneyAmount = moneyAmount;
+    }
+
+    @Override
+    public String toString() {
+        return "Account{" +
+                "id=" + id +
+                ", userId=" + userId +
+                ", moneyAmount=" + moneyAmount +
+                '}';
     }
 }

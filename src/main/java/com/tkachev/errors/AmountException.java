@@ -5,4 +5,7 @@ public class AmountException extends RuntimeException {
     public AmountException(double difference) {
         super(message + difference);
     }
+    public AmountException(String message) {
+        super(message);
+    }
 }

@@ -13,8 +13,9 @@ public class UserRepository {
     public UserRepository() {
     }
 
-    public void createUser(User user) {
+    public void createUser(User user, Account account) {
         Database.getUserList().add(user);
+        Database.getAccountList().add(account);
     }
     public List<User> getUsers() {
         return Database.getUserList();
