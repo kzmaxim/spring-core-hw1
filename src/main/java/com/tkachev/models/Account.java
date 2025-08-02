@@ -13,7 +13,8 @@ public class Account {
     @Value("${account.default-amount}")
     private Double moneyAmount;
 
-    @Autowired
+    public Account() {}
+
     public Account(Long userId) {
         this.id = ++currentUserId;
         this.userId = userId;

@@ -1,0 +1,95 @@
+package com.tkachev.services;
+
+import com.tkachev.errors.AccountAlreadyExistsException;
+import com.tkachev.errors.AmountException;
+import com.tkachev.errors.UserAlreadyExistsException;
+import com.tkachev.models.Account;
+import com.tkachev.models.User;
+import com.tkachev.repository.AccountRepository;
+import com.tkachev.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+@Service
+public class AccountService {
+
+    @Value("${account.transfer-commission}")
+    private double commission;
+
+    private final AccountRepository accountRepository;
+    private final UserRepository userRepository;
+
+    @Autowired
+    public AccountService(AccountRepository accountRepository, UserRepository userRepository) {
+        this.accountRepository = accountRepository;
+        this.userRepository = userRepository;
+    }
+
+    public Account createAccount(long userId) {
+        Optional<User> user = userRepository.getUser(userId);
+        if (user.isEmpty()) {
+            throw new AccountAlreadyExistsException();
+        }
+        Account account = new Account(userId);
+        user.get().getAccountList().add(account);
+        accountRepository.createAccount(account);
+        return account;
+    }
+
+    public void closeAccount(long id) {
+        Optional<Account> accountOptional = accountRepository.getAccount(id);
+        if (accountOptional.isEmpty()) {
+            throw new AccountAlreadyExistsException();
+        }
+        Optional<User> userOptional = userRepository.getUser(accountOptional.get().getUserId());
+        if (userOptional.isEmpty()) {
+            throw new UserAlreadyExistsException();
+        }
+        User user = userOptional.get();
+        Account account = accountOptional.get();
+        user.getAccountList().getFirst().setMoneyAmount(user.getAccountList().getFirst().getMoneyAmount() + account.getMoneyAmount());
+        user.getAccountList().remove(account);
+        accountRepository.deleteAccount(account);
+    }
+
+    public void depositAccount(long id, double amount) {
+        Optional<Account> accountOptional = accountRepository.getAccount(id);
+        if (accountOptional.isEmpty()) {
+            throw new AccountAlreadyExistsException();
+        }
+        accountOptional.get().setMoneyAmount(accountOptional.get().getMoneyAmount() + amount);
+    }
+
+
+    public void transferAccount(long fromId, long toId, double amount) {
+        Optional<Account> fromOptional = accountRepository.getAccount(fromId);
+        Optional<Account> toOptional = accountRepository.getAccount(toId);
+        if (fromOptional.isEmpty() || toOptional.isEmpty()) {
+            throw new AccountAlreadyExistsException();
+        }
+        Account from = fromOptional.get();
+        Account to = toOptional.get();
+        if (from.getMoneyAmount() < (amount + amount*commission)) {
+            throw new AmountException(from.getMoneyAmount()-(amount + amount*commission));
+        }
+        to.setMoneyAmount(amount);
+        from.setMoneyAmount(from.getMoneyAmount() - (amount + amount*commission));
+    }
+
+    public void withdrawAccount(long id, double amount) {
+        Optional<Account> accountOptional = accountRepository.getAccount(id);
+        if (accountOptional.isEmpty()) {
+            throw new AccountAlreadyExistsException();
+        }
+        Account account = accountOptional.get();
+        if (account.getMoneyAmount() < amount) {
+            throw new AmountException(account.getMoneyAmount()-amount);
+        }
+        account.setMoneyAmount(account.getMoneyAmount() - amount);
+    }
+
+
+}
